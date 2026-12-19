@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Colour tokens come from scripts/palette.mjs (--css regenerates them; no flag
+ * re-checks contrast). DESIGN.md explains each choice. Names follow shadcn/ui.
+ */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(oklch(0.985 0.003 230), oklch(0.17 0.006 230));
+  --foreground: light-dark(oklch(0.2 0.012 230), oklch(0.93 0.006 230));
+  --card: light-dark(oklch(0.96 0.005 230), oklch(0.205 0.007 230));
+  --muted: light-dark(oklch(0.945 0.005 230), oklch(0.23 0.005 230));
+  --muted-foreground: light-dark(oklch(0.46 0.012 230), oklch(0.72 0.01 230));
+  --border: light-dark(oklch(0.87 0.005 230), oklch(0.3 0.008 230));
+  --input: light-dark(oklch(0.82 0.005 230), oklch(0.35 0.008 230));
+  --popover: light-dark(oklch(0.99 0.002 230), oklch(0.2 0.007 230));
+  --primary: light-dark(oklch(0.2 0.012 230), oklch(0.93 0.006 230));
+  --primary-foreground: light-dark(oklch(0.985 0.003 230), oklch(0.17 0.006 230));
+  --accent: light-dark(oklch(0.93 0.005 230), oklch(0.26 0.005 230));
+  --accent-foreground: light-dark(oklch(0.2 0.012 230), oklch(0.93 0.006 230));
+  --marker: light-dark(oklch(0.92 0.15 102), oklch(0.42 0.087 102));
+  --on-marker: light-dark(oklch(0.2 0.012 230), oklch(0.97 0.02 102));
+  --fail: light-dark(oklch(0.5 0.18 27), oklch(0.72 0.15 27));
+  --pass: light-dark(oklch(0.48 0.12 150), oklch(0.75 0.13 150));
+  --ring: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --card-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --destructive: var(--fail);
+  --radius: 3px;
+}
+
+@theme inline {
+  --font-sans: var(--font-public-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-marker: var(--marker);
+  --color-on-marker: var(--on-marker);
+  --color-fail: var(--fail);
+  --color-pass: var(--pass);
+  --radius-sm: 2px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    min-width: 0;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  :target {
+    scroll-margin-top: 72px;
+  }
+}
+
+@layer components {
+  .label {
+    @apply font-mono text-xs text-muted-foreground;
+  }
+
+  .code {
+    @apply overflow-x-auto font-mono text-[13px] leading-relaxed;
+    tab-size: 2;
+    font-variant-ligatures: none;
+  }
+
+  /*
+   * The signature: a highlighter mark behind the exact value where your
+   * function and its twin disagree. GSAP sweeps it in when it scrolls into view;
+   * with reduced motion it is simply there.
+   */
+  .hl {
+    @apply relative isolate text-on-marker;
+    box-decoration-break: clone;
+  }
+
+  .hl::before {
+    @apply absolute -inset-x-0.5 inset-y-0 -z-10 rounded-[1px] bg-marker;
+    content: "";
+    transform: scaleX(var(--hl, 1));
+    transform-origin: left;
+  }
+}

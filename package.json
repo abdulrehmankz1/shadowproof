@@ -11,6 +11,9 @@
     "build": "npm run build -w shadowproof",
     "test": "npm test -w shadowproof",
     "typecheck": "npm run typecheck -w shadowproof",
-    "examples": "node packages/shadowproof/dist/cli.js run --out apps/web/public/report.json"
+    "examples": "node packages/shadowproof/dist/cli.js run examples --seed 42 --no-fail --out apps/web/public/report.json"
+  },
+  "overrides": {
+    "typescript": "5.9.3"
   }
 }
