@@ -1,0 +1,16 @@
+{
+  "name": "shadowproof-monorepo",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples"
+  ],
+  "scripts": {
+    "build": "npm run build -w shadowproof",
+    "test": "npm test -w shadowproof",
+    "typecheck": "npm run typecheck -w shadowproof",
+    "examples": "node packages/shadowproof/dist/cli.js run --out apps/web/public/report.json"
+  }
+}

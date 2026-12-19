@@ -1,0 +1,1 @@
+{ "name": "shadowproof-examples", "private": true, "type": "module", "dependencies": { "shadowproof": "*" } }

@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+//! How many pages a list needs. The twin of `pageCount` in examples/src/billing.ts.
+
+#[total]
+pub fn page_count(total: u64, size: u64) -> u64
+    requires { 0 < size }
+    requires { total + size ≤ 18446744073709551615 }
+    ensures covers { total ≤ result * size }
+    ensures no_empty_page { (result ≡ 0) ⊎ ((result - 1) * size < total) }
+{
+    (total + size - 1) / size
+}

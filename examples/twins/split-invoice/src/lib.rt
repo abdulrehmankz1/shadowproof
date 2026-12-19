@@ -1,0 +1,58 @@
+#![targets("x86_64-linux")]
+
+//! Splits an invoice in proportion to weights, in cents. The twin of
+//! `splitInvoice` in examples/src/billing.ts.
+//!
+//! Every share starts at its exact value rounded down. The cents that are left
+//! go, one each, to the shares that rounding cut short, in order.
+
+ghost { from native.List use get_elem? };
+
+#[total]
+pub fn split_invoice(total: u64, weights: Vec<u64>) -> Vec<u64>
+    requires { 0 < length weights }
+    requires { (i w : ℕ) → get_elem? weights i ≡ Some w → 0 < w }
+    requires { total * specs.sum weights ≤ 18446744073709551615 }
+    ensures count { length result ≡ length weights }
+    ensures adds_up { specs.sum result ≡ total }
+    ensures near_exact {
+        (i s w : ℕ) → get_elem? result i ≡ Some s → get_elem? weights i ≡ Some w →
+        (s * specs.sum weights ≤ total * w + specs.sum weights - 1)
+        × (total * w < (s + 1) * specs.sum weights)
+    }
+{
+    let sum = sum(&weights);
+    let mut shares = Vec::new();
+    let mut given = 0;
+    let mut i = 0;
+    while i < weights.len() {
+        let share = total * weights[i] / sum;
+        shares.push(share);
+        given += share;
+        i += 1;
+    }
+    let mut left = total - given;
+    let mut j = 0;
+    while j < weights.len() {
+        if left > 0 && total * weights[j] % sum != 0 {
+            shares[j] += 1;
+            left -= 1;
+        }
+        j += 1;
+    }
+    shares
+}
+
+#[total]
+fn sum(xs: &Vec<u64>) -> u64
+    requires { specs.sum xs ≤ 18446744073709551615 }
+    ensures { result ≡ specs.sum xs }
+{
+    let mut s = 0;
+    let mut i = 0;
+    while i < xs.len() {
+        s += xs[i];
+        i += 1;
+    }
+    s
+}

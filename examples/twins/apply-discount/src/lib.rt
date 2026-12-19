@@ -1,0 +1,18 @@
+#![targets("x86_64-linux")]
+
+//! A price in cents less a whole-number percentage, rounded half up to the cent.
+//! The twin of `applyDiscount` in examples/src/billing.ts. No floating point:
+//! price × (100 − percent) is exact, so the only rounding is the last step.
+
+#[total]
+pub fn apply_discount(price: u64, percent: u64) -> u64
+    requires { percent ≤ 100 }
+    requires { price * 100 + 50 ≤ 18446744073709551615 }
+    ensures not_above_price { result ≤ price }
+    ensures half_up {
+        (result * 100 ≤ price * (100 - percent) + 50)
+        × (price * (100 - percent) < result * 100 + 50)
+    }
+{
+    (price * (100 - percent) + 50) / 100
+}

@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "apply_discount",
+    deps = ["@rattle//library/std"],
+    visibility = ["//visibility:public"],
+)
