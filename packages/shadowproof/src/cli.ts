@@ -88,7 +88,7 @@ program
 
 program
   .command("twin")
-  .description("ask Claude to write a proved twin of a function (needs ANTHROPIC_API_KEY)")
+  .description("ask Claude to write a twin of a function, with its Rattle crate (needs ANTHROPIC_API_KEY)")
   .argument("<target>", "the function, as path/to/file.ts#exportName")
   .option("-d, --dir <dir>", "where to write the twin", "twins")
   .option("--rounds <n>", "attempts at a twin that keeps its own contract", int("rounds"), 3)

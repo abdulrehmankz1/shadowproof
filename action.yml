@@ -1,0 +1,61 @@
+name: ShadowProof
+description: Fuzz your functions against their twins and fail the job when one breaks a promise.
+author: Abdul Rehman
+branding:
+  icon: check-square
+  color: gray-dark
+
+inputs:
+  paths:
+    description: Twin files or folders to search for *.twin.ts, separated by spaces.
+    default: "."
+  runs:
+    description: Random inputs to try per check.
+    default: "1000"
+  seed:
+    description: Random seed, to replay a run. Empty picks a new one.
+    default: ""
+  tests:
+    description: Folder to write a Vitest regression test per function with findings. Empty writes none.
+    default: ""
+  report:
+    description: Where to write the JSON report.
+    default: shadowproof-report.json
+  fail-on-findings:
+    description: Fail the step when there are findings.
+    default: "true"
+
+outputs:
+  report:
+    description: Path of the JSON report.
+    value: ${{ inputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Build ShadowProof
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --workspace shadowproof --include-workspace-root=false --no-audit --no-fund
+        npm run build --workspace shadowproof
+    - name: Run ShadowProof
+      shell: bash
+      env:
+        SP_PATHS: ${{ inputs.paths }}
+        SP_RUNS: ${{ inputs.runs }}
+        SP_SEED: ${{ inputs.seed }}
+        SP_TESTS: ${{ inputs.tests }}
+        SP_REPORT: ${{ inputs.report }}
+        SP_FAIL: ${{ inputs.fail-on-findings }}
+        SP_CLI: ${{ github.action_path }}/packages/shadowproof/dist/cli.js
+      run: |
+        args=(run --runs "$SP_RUNS" --out "$SP_REPORT")
+        [ -n "$SP_SEED" ] && args+=(--seed "$SP_SEED")
+        [ -n "$SP_TESTS" ] && args+=(--tests "$SP_TESTS")
+        [ "$SP_FAIL" = "true" ] || args+=(--no-fail)
+        read -ra paths <<< "$SP_PATHS"
+        node "$SP_CLI" "${args[@]}" "${paths[@]}"

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - name: Web checks
+        working-directory: apps/web
+        run: |
+          npm run lint
+          npm test
+          npm run palette
+          npm run typecheck
+          npm run build
+
+  # The examples are buggy on purpose, so this runs the Action itself and
+  # expects it to fail with findings.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: shadowproof
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples
+          seed: "42"
+          tests: examples/shadowproof
+      - name: Expect findings
+        run: |
+          test "${{ steps.shadowproof.outcome }}" = failure
+          test "$(node -p 'require("./shadowproof-report.json").twins.filter(t => t.findings.length).length')" = 4

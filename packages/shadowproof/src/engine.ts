@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import * as fc from "fast-check";
 import { createJiti } from "jiti";
@@ -9,7 +11,10 @@ import type { Twin } from "./twin.js";
 type AnyTwin = Twin<unknown[], unknown>;
 type Fn = (...args: unknown[]) => unknown;
 
-const jiti = createJiti(import.meta.url, { interopDefault: true, moduleCache: false });
+// Twins import from "shadowproof". Point that at this copy, so a twin loads even where
+// the package isn't installed (the GitHub Action runs the CLI from its own checkout).
+const self = ["index.js", "index.ts"].map((f) => fileURLToPath(new URL(f, import.meta.url))).find((f) => existsSync(f));
+const jiti = createJiti(import.meta.url, { interopDefault: true, moduleCache: false, alias: self ? { shadowproof: self } : {} });
 
 /** Loads a twin file and the function it names. */
 export async function loadTwin(twinFile: string): Promise<{ twin: AnyTwin; target: Fn; targetFile: string; exportName: string }> {
